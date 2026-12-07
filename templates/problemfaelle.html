@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>see also: files to review</title>
+    <title>see-also: files to review</title>
 {% include "_dateiliste_gemeinsam.html" %}
 </head>
 <body>
@@ -20,7 +20,7 @@
         file selected in the front Finder window; <strong>Open</strong> opens it in a new tab (damaged files
         usually do not open). <strong>Copy command</strong> puts a ready Terminal command on the clipboard
         that moves every file of the group to the Trash (<code>mv -n -v -- … {{ d.papierkorb }}</code>);
-        check it before pressing Return. see_also itself changes nothing. Files you move or replace
+        check it before pressing Return. see-also itself changes nothing. Files you move or replace
         disappear when you reload.
         {% if not d.dateiende_liste %}<br>Truncated files that still have passages appear after
         <code>venv/bin/python3 tools/pdf_dateiende.py</code> has run once.{% endif %}

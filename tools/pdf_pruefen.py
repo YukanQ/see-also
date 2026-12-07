@@ -5,7 +5,7 @@ error in C code that Python cannot catch) or hangs, only the worker is ended and
 the check continues with the next file. Changes neither the index nor the PDFs.
 Does not embed (no model).
 
-Run in the project folder (see_also may run; better not index at the same time):
+Run in the project folder (see-also may run; better not index at the same time):
     venv/bin/python3 tools/pdf_pruefen.py Electronics
     venv/bin/python3 tools/pdf_pruefen.py Electronics --time-limit 120
 

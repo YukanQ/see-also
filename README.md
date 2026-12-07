@@ -1,9 +1,9 @@
-# see_also
+# see-also
 
-**Local semantic search over your own PDF collection – in the browser, without the cloud.**
+**Local semantic search over your own PDF collection – from Obsidian or in the browser, without the cloud.**
 
-see_also answers one question: *what do my PDFs say about topic X?* You describe the topic with a
-phrase, a sentence or a few keywords, and see_also returns the passages in your PDFs that come
+see-also answers one question: *what do my PDFs say about topic X?* You describe the topic with a
+phrase, a sentence or a few keywords, and see-also returns the passages in your PDFs that come
 closest in meaning, with document, page and the text itself. It returns **places, not answers**:
 nothing is generated, and every hit opens at the right page.
 
@@ -113,7 +113,7 @@ Ghostscript. On macOS: `brew install ocrmypdf tesseract-lang ghostscript`.
 ## Installation
 
 ```bash
-git clone https://github.com/YukanQ/see-also.git
+git clone https://github.com/GITHUB_USER/see-also.git
 cd see-also
 python3 -m venv venv
 venv/bin/python3 -m pip install -r requirements.txt
@@ -135,7 +135,7 @@ do, delete `venv/` and create it again.
 
 `config.example.json` points to the sample library in `examples/sample-library`: nine short PDFs in
 English, German and French, in five folders, one of them a scan without a text layer. It is the
-quickest way to see see_also work.
+quickest way to see see-also work.
 
 ```bash
 venv/bin/python3 app.py
@@ -179,6 +179,9 @@ Tip for macOS: exclude the OCR folder and the project's `logs` and `backups` fro
 
 ## Usage
 
+The **help** link in the header opens a page inside see-also that explains search, scores, the
+contrast view, search scope, indexing, OCR and the review pages.
+
 ### Search page
 
 - **search** (or Cmd+Enter, Ctrl+Enter) runs the query; **clear** resets everything. Esc closes
@@ -191,6 +194,8 @@ Tip for macOS: exclude the OCR folder and the project's `logs` and `backups` fro
   document, with selectable text.
 - **contrast** shows which hits stand out from the noise floor. If all scores lie close together
   and the documents have nothing to do with each other, the search has most likely found nothing.
+  The **help** page explains step by step how noise floor, spread and threshold are computed, with a
+  worked example.
 
 ![Contrast view: height of each hit above the noise floor, in units of the spread](docs/screenshots/contrast.png)
 
@@ -213,7 +218,7 @@ mass of loosely related passages.*
   - **Run OCR** (see below),
   - **Files to review:** damaged, empty, encrypted or unreadable files, grouped, each with **Show in
     Finder** and **Open**. **Copy command** puts a quoted terminal command into the clipboard that
-    moves all files of a group to the Trash; see_also itself never deletes anything.
+    moves all files of a group to the Trash; see-also itself never deletes anything.
   - **OCR found no text:** scans of photos, drawings, sheet music and the like, by area.
 - **Show passage** shows one passage by its number.
 
@@ -235,11 +240,11 @@ version and stores it under the original's path. Hits always point to the origin
 
 ### Obsidian
 
-The plugin in `obsidian/send-to-see-also` sends the selected text (or the whole note) to see_also,
+The plugin in `obsidian/send-to-see-also` sends the selected text (or the whole note) to see-also,
 which runs it as a search and shows the result in the browser.
 
 1. Copy `main.js` and `manifest.json` into `<vault>/.obsidian/plugins/send-to-see-also/`.
-2. Enable **Send to see_also** under Settings → Community plugins.
+2. Enable **Send to see-also** under Settings → Community plugins.
 
 It adds a ribbon button, a command and an entry in the editor's context menu. Without Obsidian, any
 program can do the same:
@@ -304,7 +309,7 @@ users and does not apply here.
 
 The model is not part of the repository. On first use, `sentence-transformers` downloads it from
 the Hugging Face Hub into the usual cache (`~/.cache/huggingface/hub/`; change it with `HF_HOME`).
-From then on see_also loads it offline (`model_offline: "auto"`) and makes no network requests at
+From then on see-also loads it offline (`model_offline: "auto"`) and makes no network requests at
 all. Searching, indexing, OCR and the Obsidian plugin work without a network.
 
 Do not change the model on an existing index: the stored vectors only fit the model that made
@@ -356,8 +361,8 @@ Reference installation: MacBook Pro, Apple Silicon, 32 GB RAM, macOS Tahoe, Nove
 
 ## Third-party software and licences
 
-see_also itself is under the MIT License. It uses, but does not include, the following software and
-model. Their licences apply to them; please check them yourself if you redistribute see_also
+see-also itself is under the MIT License. It uses, but does not include, the following software and
+model. Their licences apply to them; please check them yourself if you redistribute see-also
 together with them.
 
 | Component | Purpose | Licence (as far as known) |
@@ -384,6 +389,6 @@ MIT – see [LICENSE](LICENSE).
 
 ## Disclaimer
 
-see_also was developed with Claude (claude.ai), an AI assistant by Anthropic. The code has not been
-reviewed line by line by a human. AI can make mistakes. Use see_also at your own risk; as the
+see-also was developed with Claude (claude.ai), an AI assistant by Anthropic. The code has not been
+reviewed line by line by a human. AI can make mistakes. Use see-also at your own risk; as the
 license says, it comes without any warranty.

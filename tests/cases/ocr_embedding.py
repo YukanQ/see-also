@@ -44,7 +44,7 @@ open(SCH + "/A/scan1.pdf", "wb").write(b"%PDF OCR-Fassung")      # scan2: keine 
 st = A.build_status()
 check("Status: 1 OCR-Fassung zum Einbetten", st["ocr_einzubetten"] == 1, st["ocr_einzubetten"])
 html = A.app.test_client().get("/status/panel").data.decode()
-check("Statusseite zeigt '+ 1 OCR-Fassungen zum Einbetten'", ", 1 OCR versions" in html)
+check("Statusseite zeigt ', 1 OCR version' (Einzahl, 0.4.1)", ", 1 OCR version" in html and ", 1 OCR versions" not in html)
 
 A.run_indexing_guarded("incremental")
 log = letztes_log()

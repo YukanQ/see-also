@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>see-also: help</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='see_also.css') }}">
+    <style>
+        /* 0.4.1: Hilfeseite. Lesespalte, Serifen fuer den Text wie bei den Fundstellen. */
+        body { margin: 0; }
+        main.help { max-width: 46em; margin: 0 auto; padding: 1.2em 1.5em 4em; }
+        .help h1 { font-family: var(--serif); font-weight: normal; font-size: 1.9em; color: var(--brass); margin: 0.4em 0 0.2em; }
+        .help .lead { font-family: var(--serif); font-size: 1.15em; color: var(--text); margin: 0 0 1.4em; }
+        .help nav.toc { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 0.6em 0; margin-bottom: 1.6em; line-height: 1.9; }
+        .help nav.toc a { margin-right: 1.1em; white-space: nowrap; }
+        .help h2 { font-family: var(--serif); font-weight: normal; font-size: 1.45em; color: var(--text); margin: 2em 0 0.4em; padding-top: 0.6em; border-top: 1px solid var(--rule); }
+        .help h3 { font-size: 1.02em; color: var(--brass); margin: 1.5em 0 0.3em; font-weight: 600; }
+        .help p, .help li { font-family: var(--serif); font-size: 1.08em; line-height: 1.6; color: var(--text); }
+        .help li { margin: 0.25em 0; }
+        .help .note { font-family: var(--sans); font-size: 0.95em; color: var(--muted); border-left: 3px solid var(--rule); padding: 0.2em 0 0.2em 0.9em; }
+        .help .formula { font-family: var(--serif); font-size: 1.15em; text-align: center; margin: 0.9em 0; color: var(--text); }
+        .help table.example { border-collapse: collapse; margin: 0.8em 0 1em; font-variant-numeric: tabular-nums; }
+        .help table.example th, .help table.example td { padding: 0.3em 1.1em 0.3em 0; text-align: right; border-bottom: 1px solid var(--rule); font-size: 1em; }
+        .help table.example th { color: var(--muted); font-weight: normal; }
+        .help table.example td.l, .help table.example th.l { text-align: left; }
+        .help table.example tr.over td { color: var(--brass); }
+        .help code, .help kbd { font-family: var(--mono); font-size: 0.88em; background: var(--well); border: 1px solid var(--rule); border-radius: var(--r); padding: 0 0.3em; }
+        .help figure.cosine { margin: 1em 0 1.2em; text-align: center; }
+        .help figure.cosine svg { max-width: 100%; height: auto; font-family: var(--serif); }
+        .help figure.cosine figcaption { font-family: var(--sans); font-size: 0.92em; color: var(--muted); margin-top: 0.3em; }
+        .help pre.values { font-family: var(--mono); font-size: 0.95em; background: var(--well); border: 1px solid var(--rule); border-radius: var(--r); padding: 0.5em 0.9em; overflow-x: auto; color: var(--text); }
+        .help figure.shot { margin: 1em 0 1.2em; }
+        .help figure.shot img { max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: var(--r); }
+        .help figure.shot figcaption { font-family: var(--sans); font-size: 0.92em; color: var(--muted); margin-top: 0.3em; }
+        .help .back { margin-top: 3em; font-family: var(--sans); }
+    </style>
+</head>
+<body>
+    {% include "_header.html" %}
+    <main class="help">
+        <h1>How see-also works</h1>
+        <p class="lead">see-also finds the places in your PDFs that come closest in meaning to a text you
+            give it. It returns places, not answers: nothing is generated, and every hit opens at its page.
+            It is not a keyword search. For an exact term, a file name or a formula, use the Finder or
+            Spotlight.</p>
+
+        <nav class="toc">
+            <a href="#search">Search</a>
+            <a href="#scores">Scores</a>
+            <a href="#contrast">Contrast view</a>
+            <a href="#scope">Search scope</a>
+            <a href="#index">Index</a>
+            <a href="#ocr">OCR</a>
+            <a href="#review">Files to review</a>
+            <a href="#obsidian">Obsidian</a>
+            <a href="#privacy">Offline and privacy</a>
+        </nav>
+
+        <h2 id="search">Search</h2>
+        <p>Type or paste a question, a sentence, a paragraph or a few keywords, then press
+            <strong>search</strong> or <kbd>Cmd</kbd>+<kbd>Enter</kbd> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
+            see-also compares the <em>meaning</em> of your text with every passage of every PDF.</p>
+        <ul>
+            <li><strong>Documents</strong> are ranked by their best passage. The small number after a file name is
+                how many of its passages match well.</li>
+            <li>Select a document to see its best passages, then a passage to open the PDF at that page.</li>
+            <li>A full sentence usually works better than single keywords: it carries more meaning. A passage can
+                match without containing any of your words.</li>
+            <li>The language does not have to match: an English question finds German or French texts on the same
+                topic, and the other way round.</li>
+            <li>Only the first 512 tokens (roughly 350 words) of a query count; longer text is cut.</li>
+        </ul>
+
+        <h2 id="scores">What the scores mean</h2>
+        <p>The language model turns every passage of your PDFs, and also your query, into a list of 1,024
+            numbers. Such a list is called a <em>vector</em>. What can such a vector tell us?</p>
+        <p>Take a sheet of paper and draw an arrow. The arrow has two parts: one along the width of the paper
+            and one along its height. A second arrow is similar to the first if it points in the same or almost
+            the same direction. On paper, vectors have two dimensions; the language model builds vectors with
+            1,024 dimensions. It does this in such a way that texts with a similar meaning get vectors that point
+            in a similar direction. So to find similar passages, we compare the directions of their vectors,
+            that is, we look at the angle between them.</p>
+        <p>If the angle is zero, the two vectors point in the same direction: this is not just similarity, it is
+            the closest possible match. The larger the angle, the more the directions differ. In mathematical
+            terms, the score is the cosine of the angle between the two vectors.</p>
+
+        <h3>The idea behind it</h3>
+        <p>To understand the idea, we stay in two dimensions. In a right-angled triangle, the cosine of an angle
+            α is the ratio of the adjacent side to the hypotenuse: cos α = adjacent / hypotenuse. Every angle α
+            gives one number.</p>
+        <figure class="cosine">
+            <svg viewBox="0 0 300 300" width="300" height="300" role="img"
+                 aria-label="Unit circle with a vector at angle alpha; its projection x on the horizontal axis equals cos alpha">
+                <defs>
+                    <marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                        <path d="M0,0 L10,5 L0,10 z" fill="var(--brass)"/>
+                    </marker>
+                </defs>
+                <line x1="15" y1="150" x2="285" y2="150" stroke="var(--muted)" stroke-width="1.2"/>
+                <line x1="150" y1="15" x2="150" y2="285" stroke="var(--muted)" stroke-width="1.2"/>
+                <circle cx="150" cy="150" r="120" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+                <line x1="256.0" y1="93.7" x2="256.0" y2="150" stroke="var(--link)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="150" y1="150" x2="267" y2="150" stroke="var(--brass)" stroke-width="2.2" marker-end="url(#pfeil)"/>
+                <line x1="150" y1="150" x2="253.4" y2="95.1" stroke="var(--brass)" stroke-width="2.2" marker-end="url(#pfeil)"/>
+                <line x1="150" y1="166" x2="256.0" y2="166" stroke="var(--link)" stroke-width="1.5"/>
+                <line x1="150" y1="161" x2="150" y2="171" stroke="var(--link)" stroke-width="1.5"/>
+                <line x1="256.0" y1="161" x2="256.0" y2="171" stroke="var(--link)" stroke-width="1.5"/>
+                <text x="203.0" y="186" text-anchor="middle" fill="var(--link)" font-size="15" font-style="italic">x = cos α</text>
+                <path d="M 180 150 A 30 30 0 0 0 176.5 135.9" fill="none" stroke="var(--text)" stroke-width="1.2"/>
+                <text x="200.9" y="144.8" fill="var(--text)" font-size="15" font-style="italic">α</text>
+                <text x="197.0" y="111.8" fill="var(--brass)" font-size="13" text-anchor="middle" transform="rotate(-28 197.0 111.8)">length 1</text>
+            </svg>
+            <figcaption>A circle of radius 1. The vector at angle α casts a shadow x on the horizontal axis.
+                Because the hypotenuse is 1, cos α = x.</figcaption>
+        </figure>
+        <ul>
+            <li>When α becomes 0, the two vectors lie on top of each other: x = 1, so cos α = 1.</li>
+            <li>When α approaches 90°, the value x on the horizontal axis shrinks to 0: cos α = 0.</li>
+        </ul>
+        <p>For two vectors of equal length, the cosine of the angle between them is therefore a number that says
+            how alike they are: <strong>1 means the same direction</strong> (same meaning),
+            <strong>0 means at right angles</strong> (nothing in common). see-also scales all vectors to length 1,
+            so this holds for every score.</p>
+        <p>The model’s vectors have 1,024 dimensions, not two, but the idea is the same. Any two vectors span a
+            plane, and in that plane the picture above holds exactly.</p>
+        <p class="note">Note: the score has a limit. The angle measures how close two texts are in the model’s
+            sense of meaning, <em>not</em> whether a text is true or good.</p>
+        <p>The score on its own says little. What matters is how far a hit stands above the documents that do
+            <em>not</em> match. That is what the contrast view shows.</p>
+        <h2 id="contrast">Contrast view: do the best hits stand out?</h2>
+
+        <h3>The noise</h3>
+        <p>A similarity search always returns something, even when your PDFs contain nothing on the topic.
+            Why? Each document is broken down into many passages. Its passage most similar to the query counts,
+            even if that similarity is very slight and of no use for the search. Each document contributes one
+            score, that of its best passage. So we get a great many scores, and most of them have nothing to do
+            with the query. These scores form the background: the <em>noise</em>.</p>
+        <p>The task is to see the documents that really match against this noise. First we look at the noise
+            itself.</p>
+
+        <h3>The noise floor m</h3>
+        <p>Its typical level is estimated by the <strong>median</strong> m, the middle value: half of all
+            documents score above it, half below. Why the median and not the average (the mean)? The few
+            documents that really match would pull the average up. The median hardly notices them, just as the
+            median income of a village hardly changes when a millionaire moves in, while the average jumps.</p>
+        <p><strong>An example.</strong> Nine documents are unrelated to the question, and one is a very good match:</p>
+        <pre class="values">0.74  0.75  0.75  0.76  0.76  0.76  0.77  0.77  0.78  0.95</pre>
+        <ul>
+            <li>Median: the two middle values are 0.76 and 0.76, so the median is 0.76. This is our noise floor.</li>
+            <li>Average: the sum, 7.79, divided by 10 is 0.779.</li>
+        </ul>
+        <p>The one good match raises the average by almost 0.02, more than the typical scatter of the unrelated
+            documents. The median does not move at all.</p>
+        <p><strong>Why not simply look at the best score?</strong> see-also does show the best document: it is at
+            the top of the list. But a score on its own says little. For one question, unrelated documents score
+            about 0.76, and a match at 0.95 stands far above them. For another question, unrelated documents may
+            score about 0.92, and the same 0.95 is just noise.</p>
+
+        <h3>How can the relevant scores be made visible above the noise?</h3>
+        <p>In two steps: <strong>how far above the noise floor is a hit, and is this distance large compared to
+            the typical spread?</strong> A distance of 0.05 is large if the unrelated documents lie close together,
+            and small if they are widely scattered. Therefore the distance is measured in units of the spread.</p>
+        <p>This is the same idea as the <em>z-score</em> in statistics, or a signal measured in sigmas above the
+            background in physics. Using the median and the MAD makes it robust against the very hits we are
+            looking for.</p>
+
+        <h3>Step 1: the distance from the noise floor</h3>
+        <p>The distance of a score from the noise floor is simply score − m. In the example: 0.95 − 0.76 = 0.19
+            for the good match, 0.78 − 0.76 = 0.02 for the best unrelated document.</p>
+
+        <h3>Step 2: the typical spread σ̂</h3>
+        <p>How much do the unrelated documents scatter around m? For each document, take its distance from the
+            median, |score − m|, and again take the median of these distances. This is the <em>MAD</em>
+            (median absolute deviation):</p>
+        <p class="formula">MAD = median( |score − m| )</p>
+        <p>In the example, the distances from 0.76 are, in order:</p>
+        <pre class="values">0.00  0.00  0.00  0.01  0.01  0.01  0.01  0.02  0.02  0.19</pre>
+        <p>With ten values, the median is the mean of the 5th and 6th value: MAD = (0.01 + 0.01) / 2 = <strong>0.01</strong>.</p>
+        <p>For normally distributed values, the MAD is about two thirds of the usual standard deviation σ
+            (MAD ≈ 0.6745 × σ). Multiplying by 1.4826 = 1 / 0.6745 makes up for that, so the result can be read
+            like a standard deviation:</p>
+        <p class="formula">σ̂ = 1.4826 × MAD</p>
+        <p>In the example, σ̂ = 1.4826 × 0.01 ≈ 0.015. The unrelated documents typically lie within about ±0.015
+            of the noise floor 0.76. The good match, at a distance of 0.19, hardly affects this value: like the
+            median, the MAD ignores a few outliers.</p>
+        <p class="note">If more than half of all scores are identical, the MAD is 0. Then the spread is taken
+            from the interquartile range instead (IQR / 1.349), and the chart says <em>(IQR)</em>. If that is 0 as
+            well, the view says that no hit can be separated.</p>
+
+        <h3>Step 3: height above the noise, z</h3>
+        <p>Now both steps are combined. The distance of a hit from the noise floor is divided by the spread:</p>
+        <p class="formula">z = (score − m) / σ̂</p>
+        <p>z tells how many spreads a hit lies above the noise floor. In the example:</p>
+        <table class="example">
+            <tr><th>score</th><th>score − m</th><th>z</th><th class="l">reading</th></tr>
+            <tr class="over"><td>0.95</td><td>0.19</td><td>12.8</td><td class="l">far above the noise</td></tr>
+            <tr><td>0.78</td><td>0.02</td><td>1.3</td><td class="l">within the normal scatter</td></tr>
+            <tr><td>0.76</td><td>0.00</td><td>0.0</td><td class="l">a typical unrelated document</td></tr>
+        </table>
+
+        <h3>The threshold τ</h3>
+        <p>A hit with a z of {{ "%g"|format(tau) }} or more stands out from the noise. This threshold is called
+            τ (tau); in the contrast view it is the dashed line.</p>
+        <p><strong>Why 3?</strong> It is a widely used rule of thumb, not a law. For normally distributed values,
+            only about 0.13 % lie 3 or more spreads above the middle. With thousands of documents, a few unrelated
+            ones will still cross the line by chance. So a bar just above τ means “worth a look”, and a bar far
+            above τ means “clearly stands out”.</p>
+
+        <h3>Reading the chart</h3>
+        <figure class="shot">
+            <img src="{{ url_for('static', filename='help_contrast.png') }}"
+                 alt="Contrast view for a search in a collection of 16,634 documents: two bars reach the dashed line at tau = 3, eight lie just below it">
+            <figcaption>The contrast view for a search in a collection of 16,634 documents.</figcaption>
+        </figure>
+        <ul>
+            <li><strong>The header line</strong> gives the noise floor m, the spread σ̂ and how it was estimated
+                (MAD or IQR). Both are computed from <strong>all</strong> documents in the search scope, not only
+                from the {{ top }} shown.</li>
+            <li><strong>Each bar</strong> is one of the top documents; on the left is its score, at the end of the
+                bar its z. Bars start at 0: a document below the noise floor gets no bar.</li>
+            <li><strong>The dashed line</strong> is τ. Bars that reach it are coloured.</li>
+        </ul>
+        <p>Here the noise floor is 0.7386 and the spread 0.0297. The best document, with a score of 0.844, lies
+            (0.844 − 0.7386) / 0.0297 = 3.6 spreads above the noise; the second reaches 3.0. Both are worth a
+            look. But the next eight follow close behind, between 2.4 and 2.7. No hit stands far above the
+            others: the collection has several documents near the topic, but none that clearly stands out.</p>
+
+        <h3>Why this is sensible</h3>
+        <ul>
+            <li><strong>It removes the arbitrariness of the raw score.</strong> 0.82 means nothing in itself;
+                “3 spreads above what unrelated documents reach for <em>this</em> question” does.</li>
+            <li><strong>It adapts to every query.</strong> m and σ̂ are measured anew for each search, so the
+                yardstick moves with the question.</li>
+            <li><strong>It tells you when there is nothing.</strong> If no bar reaches τ, your PDFs most likely
+                contain nothing specific on the topic: the list then shows only the least unrelated documents.</li>
+        </ul>
+
+        <h3>Limits</h3>
+        <ul>
+            <li><strong>Broad topics show weak contrast.</strong> If a large part of the collection is about your
+                topic, it lifts the noise floor, and good hits stand out less. Narrow the question or the search
+                scope.</li>
+            <li><strong>Small collections</strong> give an uncertain noise floor. With a few dozen documents the
+                view is only a rough guide.</li>
+            <li><strong>The view judges documents, not passages:</strong> one document counts once, with its best
+                passage.</li>
+            <li><strong>Relevant is not the same as right.</strong> A high z says that a document is close to your
+                question in meaning, not that it answers it correctly. Read the passages.</li>
+        </ul>
+
+        <h2 id="scope">Search scope</h2>
+        <p>Every folder directly under the collection's root folder is an <strong>area</strong>. On the status page
+            you tick the areas to search in and press <strong>Apply</strong>. The choice applies to every search,
+            including requests from Obsidian, until you change it.</p>
+        <p>The scope also changes the noise floor of the contrast view: it is computed only from documents inside
+            the scope.</p>
+
+        <h2 id="index">Index</h2>
+        <p>The index holds every passage with its vector. It lives in one file, <code>see_also.db</code>.</p>
+        <ul>
+            <li><strong>changes</strong> in the header counts files added, changed or removed since the last run.</li>
+            <li><strong>Update index</strong> reads new and changed files and removes passages of deleted ones. This
+                is the normal way to keep the index current; already indexed files are not embedded again.</li>
+            <li><strong>Rebuild index</strong> starts from scratch. It is rarely needed and takes hours for a large
+                collection.</li>
+            <li>Both can be cancelled at any time. A cancelled or failed run leaves the previous index unchanged.</li>
+            <li>A PDF that crashes or hangs the reader is recorded as a problem file and skipped; the run goes on.</li>
+        </ul>
+
+        <h2 id="ocr">OCR for scanned PDFs</h2>
+        <p>Scans have no text layer, so the index gets no text from them; they are listed under
+            <strong>PDFs without text</strong>. <strong>Run OCR</strong> recognises their text with ocrmypdf and
+            stores the result as a separate file in the OCR folder. <strong>The originals are never changed.</strong></p>
+        <ul>
+            <li>OCR runs smallest files first, several at a time; you can stop at any time and the next run continues.</li>
+            <li>OCR alone does not make the text searchable: the next <strong>Update index</strong> does. Hits still
+                point to the original; such documents are marked <strong>OCR</strong>, and
+                <strong>OCR version</strong> opens the file with selectable text.</li>
+            <li>OCR and indexing never run at the same time.</li>
+        </ul>
+
+        <h2 id="review">Files to review and OCR found no text</h2>
+        <p><strong>Files to review</strong> lists files that cannot be used: truncated, zeroed, empty, encrypted,
+            not a PDF, unreadable, or OCR failed. For each file you decide whether to delete it, replace it or
+            leave it. <strong>Copy command</strong> puts a Terminal command on the clipboard that moves all files of
+            a group to the Trash; check it before you run it. see-also itself never deletes or changes a file.</p>
+        <p><strong>OCR found no text</strong> lists scans of photos, drawings, sheet music and the like. Usually
+            there is nothing to do.</p>
+
+        <h2 id="obsidian">Requests from Obsidian</h2>
+        <p>With the plugin <em>Send to see-also</em>, select text in a note and click the magnifier in the left
+            ribbon (or use the command or the context menu). Without a selection the whole note is sent. The search
+            runs at once; the search page shows the result and where the request came from.</p>
+
+        <h2 id="privacy">Offline and privacy</h2>
+        <p>Everything happens on this computer. The server only listens on 127.0.0.1, so no other computer can
+            reach it. After the model has been downloaded once, see-also needs no network at all: no request leaves
+            the computer, and your PDFs, queries and the index stay where they are.</p>
+        <p>Paths on the status page are shown with <code>~</code> for your home folder, so screenshots do not
+            reveal your user name.</p>
+
+        <p class="back"><a href="{{ url_for('index') }}">Back to the search</a> · <a href="{{ url_for('status_page') }}">Status</a></p>
+    </main>
+</body>
+</html>

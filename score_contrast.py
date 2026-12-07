@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-score_contrast.py - robust contrast view for see_also search scores.
+score_contrast.py - robust contrast view for see-also search scores.
 
 Reads a JSON file with the COMPLETE hit list, estimates the noise floor and
 the spread robustly, and draws the top N as a horizontal bar chart in an
@@ -219,7 +219,7 @@ def build_svg(scores, res, tau, top):
     return "".join(p)
 
 
-def build_page(scores, res, tau, top, n_total, src):
+def build_page(scores, res, tau, top, n_total, src, help_url=None):
     ok = res["sigma"] > 0
     shown = min(top, len(scores))
 
@@ -227,15 +227,20 @@ def build_page(scores, res, tau, top, n_total, src):
         body = build_svg(scores, res, tau, top)
         meta = (f'Noise floor m = {res["m"]:.4f}, '
                 f'spread σ&#770; = {res["sigma"]:.4f} ({res["method"]}); '
-                f'top {shown} of {n_total} documents')
-        foot = (f'z = (score − m) / σ&#770;, with σ&#770; = 1.4826 × MAD; '
+                f'top {shown} of {n_total:,} documents')
+        schaetzer = "1.4826 × MAD" if res["method"] == "MAD" else "IQR / 1.349"
+        foot = (f'z = (score − m) / σ&#770;, with σ&#770; = {schaetzer}; '
                 f'bars show max(0, z). Hits to the right of τ = {tau:g} stand out from the noise.')
     else:
         body = (f'<div class="empty">No hit stands out.<br>'
                 f'<span>More than half of the scores are identical, so neither MAD nor IQR '
                 f'gives a spread above 0.</span></div>')
-        meta = f'Noise floor m = {res["m"]:.4f}; {n_total} documents'
+        meta = f'Noise floor m = {res["m"]:.4f}; {n_total:,} documents'
         foot = f'The threshold would be τ = {tau:g}'
+
+    if help_url:
+        foot += (f' <a href="{html.escape(help_url)}" target="_blank" rel="noopener">'
+                 f'How is this computed?</a>')
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -260,6 +265,7 @@ def build_page(scores, res, tau, top, n_total, src):
   .sub {{ font-size: 14px; color: #b4bcc5; margin: 0 0 20px; }}
   .foot {{ margin-top: 20px; padding-top: 15px; border-top: 1px solid {C['rule']};
            font-size: 14px; line-height: 1.6; color: #b4bcc5; }}
+  .foot a {{ color: #9fb7cc; }}
   .empty {{ padding: 52px 8px; text-align: center; font-size: 19px;
             color: {C['thresh']}; }}
   .empty span {{ display: block; margin-top: 10px; font-size: 16px;

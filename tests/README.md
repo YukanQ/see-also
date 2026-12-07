@@ -1,6 +1,6 @@
 # Tests
 
-The tests check see_also without the embedding model, without PyTorch, without
+The tests check see-also without the embedding model, without PyTorch, without
 PyMuPDF and ocrmypdf, and without a network connection. Each case in `cases/`
 builds a small sample collection in a temporary folder, uses stand-ins where
 needed, and prints one line per check (`ok` or `FEHLER` – the check texts are
@@ -38,7 +38,7 @@ model loads offline on your computer is a separate check (see the README,
 
 ## Notes
 
-- `config_and_messages` starts the real server once on port 5001. If see_also is
+- `config_and_messages` starts the real server once on port 5001. If see-also is
   running, that part is skipped with a note; the rest of the case runs.
 - GitHub runs the suite on Linux and macOS with Python 3.11 and 3.14 on every push
   (`.github/workflows/tests.yml`).

@@ -1,10 +1,10 @@
 /*
- * Send to see_also - Obsidian plugin.
+ * Send to see-also - Obsidian plugin.
  * Sends the selection, or else the whole note (without frontmatter), to the
- * locally running see_also (POST /briefkasten) and opens see_also in the browser.
+ * locally running see-also (POST /briefkasten) and opens see-also in the browser.
  * Read-only: nothing is written to the vault except the plugin's own settings
  * (data.json in the plugin folder). No network traffic except to the configured
- * see_also address (default: http://127.0.0.1:5001).
+ * see-also address (default: http://127.0.0.1:5001).
  */
 'use strict';
 
@@ -29,7 +29,7 @@ class SendToSeeAlsoPlugin extends Plugin {
     async onload() {
         this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
 
-        this.addRibbonIcon('search', 'Send to see_also', () => this.sendRequest());
+        this.addRibbonIcon('search', 'Send to see-also', () => this.sendRequest());
 
         this.addCommand({
             id: 'send',
@@ -40,7 +40,7 @@ class SendToSeeAlsoPlugin extends Plugin {
         this.registerEvent(
             this.app.workspace.on('editor-menu', (menu) => {
                 menu.addItem((item) => item
-                    .setTitle('Send to see_also')
+                    .setTitle('Send to see-also')
                     .setIcon('search')
                     .onClick(() => this.sendRequest()));
             })
@@ -74,7 +74,7 @@ class SendToSeeAlsoPlugin extends Plugin {
     async sendRequest() {
         const { text, art, quelle } = this.collectText();
         if (!text.trim()) {
-            new Notice('see_also: no text. Open a note or select some text.');
+            new Notice('see-also: no text. Open a note or select some text.');
             return;
         }
         const url = baseUrl(this.settings.vaiUrl);
@@ -88,18 +88,18 @@ class SendToSeeAlsoPlugin extends Plugin {
                 throw: false,
             });
         } catch (e) {
-            new Notice('see_also is not running (' + url + ' cannot be reached). Start see_also and send again.', 8000);
+            new Notice('see-also is not running (' + url + ' cannot be reached). Start see-also and send again.', 8000);
             return;
         }
         let data = null;
         try { data = response.json; } catch (e) { data = null; }
         if (response.status !== 200 || !data || !data.ok) {
             const reason = data && data.error ? data.error : 'HTTP ' + response.status;
-            new Notice('see_also refused the request: ' + reason, 8000);
+            new Notice('see-also refused the request: ' + reason, 8000);
             return;
         }
         const b = data.brief || {};
-        let msg = 'Sent to see_also (' + art + ', ' + b.zeichen + ' characters)';
+        let msg = 'Sent to see-also (' + art + ', ' + b.zeichen + ' characters)';
         if (b.gekuerzt) {
             msg += '. Shortened: only the first ' + b.zeichen_gesucht + ' characters were searched';
         }
@@ -127,7 +127,7 @@ class SendToSeeAlsoSettingTab extends PluginSettingTab {
         containerEl.empty();
 
         new Setting(containerEl)
-            .setName('see_also address')
+            .setName('see-also address')
             .setDesc('Default: http://127.0.0.1:5001')
             .addText((text) => text
                 .setPlaceholder(DEFAULT_SETTINGS.vaiUrl)
@@ -138,8 +138,8 @@ class SendToSeeAlsoSettingTab extends PluginSettingTab {
                 }));
 
         new Setting(containerEl)
-            .setName('Open see_also in the browser')
-            .setDesc('When off, an already open see_also page shows the request by itself and no new tab is opened.')
+            .setName('Open see-also in the browser')
+            .setDesc('When off, an already open see-also page shows the request by itself and no new tab is opened.')
             .addToggle((toggle) => toggle
                 .setValue(this.plugin.settings.openBrowser)
                 .onChange(async (value) => {

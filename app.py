@@ -487,7 +487,7 @@ def _db_con():
         speicher.generation(con)           # erster Zugriff: hier faellt eine Wartezeit an, falls es sie gibt
         dt = time.monotonic() - t0
         _DB_STATE.update(con=con, ino=ino, geoeffnet=_DB_STATE["geoeffnet"] + 1)
-        print(f"[see_also] Opened see_also.db ({dt:.2f} s)", flush=True)
+        print(f"[see-also] Opened see_also.db ({dt:.2f} s)", flush=True)
     return con
 
 
@@ -622,7 +622,7 @@ def get_index() -> "LoadedIndex":
             raise last_error
         if _index_signature() == idx.sig:
             _INDEX_CACHE = idx
-        print(f"[see_also] Index loaded into memory: {len(idx.id_order)} chunks, "
+        print(f"[see-also] Index loaded into memory: {len(idx.id_order)} chunks, "
               f"{len(idx.doc_paths)} documents, {idx.load_seconds:.1f} s, "
               f"process now {_rss_gb():.2f} GB", flush=True)
         return idx
@@ -1687,6 +1687,13 @@ def status_page():
     return render_template("status.html", status=build_status())
 
 
+@app.route("/help")
+def help_page():
+    # 0.4.1: Hilfeseite (englisch, statisch bis auf Tau und die Zahl der Treffer)
+    return render_template("help.html", tau=SCORE_CONTRAST_TAU, top=SCORE_CONTRAST_TOP,
+                           max_results=SEARCH_MAX_RESULTS)
+
+
 @app.route("/status/panel")
 def status_panel():
     return render_template("_status_block.html", status=build_status())
@@ -2056,7 +2063,8 @@ def scores_bars():
         scores = sorted(scores, reverse=True)
         res = score_contrast.contrast(scores, SCORE_CONTRAST_TAU)
         html_content = score_contrast.build_page(scores, res, SCORE_CONTRAST_TAU, SCORE_CONTRAST_TOP,
-                                                 len(scores), "letzte Suche")
+                                                 len(scores), "letzte Suche",
+                                                 help_url=url_for("help_page") + "#contrast")
     except Exception as e:  # noqa: BLE001 - als Meldung an die Seite, nicht als Absturz
         return jsonify(error=f"Could not build the contrast view: {e}"), 500
 
@@ -2110,7 +2118,7 @@ def run_indexing_in_subprocess(mode: str) -> None:
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None,
                                 cwd=APP_DIR, env=env)
         # S3: Messung zum langsamen Start von Unterprozessen aus dem Server (S2: ≈ 11 s).
-        print(f"[see_also] Index run process started (subprocess start {time.monotonic() - t0:.2f} s)", flush=True)
+        print(f"[see-also] Index run process started (subprocess start {time.monotonic() - t0:.2f} s)", flush=True)
         with _CHILD_LOCK:
             _CHILD[0] = proc
         if INDEX_CANCEL.is_set():
@@ -2563,19 +2571,19 @@ _SERVER_MELDET = (__name__ == "__main__" and not IS_INDEX_CHILD
                   and (not RUN_DEBUG or os.environ.get("WERKZEUG_RUN_MAIN") == "true"))
 if _SERVER_MELDET:
     if CONFIG_ALTE_SCHLUESSEL:
-        print("[see_also] config.json uses old key names, which still work: "
+        print("[see-also] config.json uses old key names, which still work: "
               + ", ".join(f"{a} -> {CONFIG_ALIASE[a]}" for a in CONFIG_ALTE_SCHLUESSEL), flush=True)
 if _SERVER_MELDET:
     try:
         import resource
         _soft, _hard = resource.getrlimit(resource.RLIMIT_NOFILE)
-        print(f"[see_also] Open file limit: {_soft} (hard {_hard})", flush=True)
+        print(f"[see-also] Open file limit: {_soft} (hard {_hard})", flush=True)
     except Exception:
         pass
 
 if not IS_INDEX_CHILD and not os.path.exists(DB_FILE):
     STARTUP_NOTICES.append(DB_FEHLT_MELDUNG)
-    print(f"[see_also] {DB_FEHLT_MELDUNG}", flush=True)
+    print(f"[see-also] {DB_FEHLT_MELDUNG}", flush=True)
 if IS_INDEX_CHILD:
     pass   # Kindprozess: keine Wiederherstellung (macht der Server), kein Vorladen
 elif not (__name__ == "__main__" and RUN_DEBUG and os.environ.get("WERKZEUG_RUN_MAIN") != "true"):
@@ -2586,26 +2594,26 @@ elif not (__name__ == "__main__" and RUN_DEBUG and os.environ.get("WERKZEUG_RUN_
         try:
             get_index()
         except Exception as e:  # noqa: BLE001 - nur Hinweis im Terminal
-            print(f"[see_also] Index not loaded at start: {e}", flush=True)
+            print(f"[see-also] Index not loaded at start: {e}", flush=True)
         # P1: Bestand einmal einlesen (erste Seite schnell) und auf Wunsch das
         # Modell laden (erste Suche schnell; belegt sofort rund 3,5 GB).
         try:
             t0 = time.monotonic()
             n = len(bestand())
-            print(f"[see_also] Collection scanned: {n} PDFs, {time.monotonic() - t0:.1f} s", flush=True)
+            print(f"[see-also] Collection scanned: {n} PDFs, {time.monotonic() - t0:.1f} s", flush=True)
         except Exception as e:  # noqa: BLE001
-            print(f"[see_also] Collection not scanned at start: {e}", flush=True)
+            print(f"[see-also] Collection not scanned at start: {e}", flush=True)
         if CONFIG.get("load_model_at_start", True):
             try:
                 t0 = time.monotonic()
                 embedder.get_model()
-                print(f"[see_also] Model loaded ({time.monotonic() - t0:.1f} s"
+                print(f"[see-also] Model loaded ({time.monotonic() - t0:.1f} s"
                       f"{', offline' if os.environ.get('HF_HUB_OFFLINE') == '1' else ''})", flush=True)
             except Exception as e:  # noqa: BLE001
                 hinweis = (" - loaded offline; if the model is incomplete in the cache, set "
                            '"model_offline": false in config.json and restart the server'
                            if embedder.OFFLINE_GESETZT else "")
-                print(f"[see_also] Model not loaded at start: {e}{hinweis}", flush=True)
+                print(f"[see-also] Model not loaded at start: {e}{hinweis}", flush=True)
     if __name__ == "__main__":
         threading.Thread(target=_warm_index, daemon=True).start()
 
